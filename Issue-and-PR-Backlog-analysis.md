@@ -10,6 +10,7 @@ This is analysis on Doug's fork only. Nothing upstream was closed, labeled, comm
 |---|---|
 | [Open PR backlog](Open-PR-Backlog) | All 36 open upstream PRs: target branch, status on master, recommendation and rationale, plus a suggested merge order for master |
 | [Open issue backlog](Open-Issue-Backlog) | 50 open upstream issues, most reproduced on a master build: already fixed, silent data loss, JPA 4.0 gaps the TCK misses, and the rest. Includes the #3017/#3019 completeness check and the CASE WHEN root cause |
+| [Master work without PRs / JPA 4.0 gaps](Master-Work-Without-PRs) | Robert Patrick's list of master follow-ups and JPA 4.0 audit gaps that have no PR, cross-referenced with upstream issues and this triage. Almost none have an upstream issue |
 | [Fix in flight: #2861 cache-key waits](Fix-2861-Cache-Key-Waits) | Master port of #2862/#2863, validation, review follow-ups and open questions |
 | [Fix in flight: #2847 CASE WHEN](Fix-2847-CASE-WHEN) | Parser fix for bare identifiers in a searched CASE WHEN, with backports to 5.0, 4.0 and 3.0 |
 
@@ -20,6 +21,7 @@ This is analysis on Doug's fork only. Nothing upstream was closed, labeled, comm
 - **Silent data-loss bugs with no PR:** [#3038](https://github.com/eclipse-ee4j/eclipselink/issues/3038), [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856), [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951), [#2411](https://github.com/eclipse-ee4j/eclipselink/issues/2411). These are the top candidates for new work.
 - **JPA 4.0 gaps the TCK misses:** [#2816](https://github.com/eclipse-ee4j/eclipselink/issues/2816) (truncate does not re-run the load script), [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776) (CAST to Double on PostgreSQL and Oracle), plus alias-less and enum JPQL cases.
 - **Already fixed on master, still open:** [#3017](https://github.com/eclipse-ee4j/eclipselink/issues/3017), [#3014](https://github.com/eclipse-ee4j/eclipselink/issues/3014), [#2902](https://github.com/eclipse-ee4j/eclipselink/issues/2902).
+- **Master work with no PR or issue:** nine master follow-ups and six JPA 4.0 areas, led by 46 unimplemented Criteria methods. See [Master work without PRs](Master-Work-Without-PRs).
 - **Security:** one security-related item is being handled privately and is not covered on these pages.
 
 ## Work in flight

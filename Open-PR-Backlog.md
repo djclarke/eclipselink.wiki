@@ -18,7 +18,7 @@ Snapshot of 2026-11-27. It covers the 36 open PRs on eclipse-ee4j/eclipselink at
 - **Lock-cluster PRs overlap.** #2860, #2862/#2863, #2963 and #2660 change the same lock code. Merge them in a fixed order, rebasing each in turn.
 - **Several 2018–2023 PRs are cheaper to redo on master than to rebase.** These are #298, #536, #1465, #1702 and #1842.
 
-Suggested order for master: #3040, #2862, #2860, #2963, #2917, #2991, #2990, #2993, #2988, #2850, then decide on #3021.
+Suggested order for master: ~~#3040~~ (merged 2026-11-27), #2862, #2860, #2963, #2917, #2991, #2990, #2993, #2988, #2850, then decide on #3021.
 
 ## All 36 open PRs
 
@@ -26,7 +26,7 @@ Titles are shortened.
 
 | PR | Title (short) | Target branch | Status on master | Recommendation | Rationale |
 |---|---|---|---|---|---|
-| [#3040](https://github.com/eclipse-ee4j/eclipselink/pull/3040) | Port of #3010/#3011 ordered-list cache coordination (robertpatrick) | master | Is the master fix | Merge to master | Root-cause fix for the null ordered-list entries; good tests |
+| [#3040](https://github.com/eclipse-ee4j/eclipselink/pull/3040) | Port of #3010/#3011 ordered-list cache coordination (robertpatrick) | master | Is the master fix. **Merged 2026-11-27** | Done | Root-cause fix for the null ordered-list entries; good tests |
 | [#2862](https://github.com/eclipse-ee4j/eclipselink/pull/2862) | Cache-key condition waits, balanced deferred locks (#2861) | master (pre-5.0 split) | Affected, all 3 wait sites | Merge to master first in lock cluster, then 5.0 | Replaces `wait()` under a ReentrantLock, which throws IMSE; see [#2861 cache-key waits](Fix-2861-Cache-Key-Waits) |
 | [#2863](https://github.com/eclipse-ee4j/eclipselink/pull/2863) | 4.0 version of #2862 | 4.0 | Affected | Merge to 4.0 after #2862 | Same change as #2862 |
 | [#2860](https://github.com/eclipse-ee4j/eclipselink/pull/2860) | Keep releasing read locks when one release throws (#2609) | master (pre-5.0 split) | Affected; applies | Merge after #2862, rebase | Low risk; hides the root double-release but no longer strands readers |

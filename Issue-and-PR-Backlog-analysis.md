@@ -19,9 +19,9 @@ This is analysis on Doug's fork only. Nothing upstream was closed, labeled, comm
 - **Branch layout changed under the backlog.** master became 6.0 on 2026-11-10 ([#2996](https://github.com/eclipse-ee4j/eclipselink/pull/2996)), and 5.0 was cut on 2026-11-03. Many open fix PRs now sit on 5.0 with no master port. Most differ from master only in copyright headers. Real conflicts: #2988, #2760, #2863, #3021.
 - **Master has a latent IllegalMonitorStateException** in three cache-key wait paths. Fixed by the #2861 port below.
 - **Silent data-loss bugs with no PR:** [#3038](https://github.com/eclipse-ee4j/eclipselink/issues/3038), [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856), [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951), [#2411](https://github.com/eclipse-ee4j/eclipselink/issues/2411). These are the top candidates for new work.
-- **JPA 4.0 gaps the TCK misses:** [#2816](https://github.com/eclipse-ee4j/eclipselink/issues/2816) (truncate does not re-run the load script), [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776) (CAST to Double on PostgreSQL and Oracle), plus alias-less and enum JPQL cases.
+- **JPA 4.0 gaps the TCK misses:** [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776) (CAST to Double on PostgreSQL and Oracle), plus alias-less and enum JPQL cases.
 - **Already fixed on master, still open:** [#3017](https://github.com/eclipse-ee4j/eclipselink/issues/3017), [#3014](https://github.com/eclipse-ee4j/eclipselink/issues/3014), [#2902](https://github.com/eclipse-ee4j/eclipselink/issues/2902).
-- **Master work with no PR or issue:** nine master follow-ups and six JPA 4.0 areas, led by 46 unimplemented Criteria methods. See [Master work without PRs](Master-Work-Without-PRs).
+- **Master work with no PR, and what to do next:** a prioritized list (updated 2026-11-29) that leaves out Robert Patrick's open PRs and overlapping work. See [Master work without PRs](Master-Work-Without-PRs). [#2816](https://github.com/eclipse-ee4j/eclipselink/issues/2816) (truncate reload) was fixed by [#3043](https://github.com/eclipse-ee4j/eclipselink/pull/3043) on 2026-11-28.
 - **Security:** one security-related item is being handled privately and is not covered on these pages.
 
 ## Work in flight

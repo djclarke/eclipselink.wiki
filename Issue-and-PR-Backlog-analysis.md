@@ -21,7 +21,7 @@ This is analysis on Doug's fork only. Nothing upstream was closed, labeled, comm
 - **Silent data-loss bugs with no PR:** [#3038](https://github.com/eclipse-ee4j/eclipselink/issues/3038), [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856), [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951), [#2411](https://github.com/eclipse-ee4j/eclipselink/issues/2411). These are the top candidates for new work.
 - **JPA 4.0 gaps the TCK misses:** [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776) (CAST to Double on PostgreSQL and Oracle), plus alias-less and enum JPQL cases.
 - **Already fixed on master, still open:** [#3017](https://github.com/eclipse-ee4j/eclipselink/issues/3017), [#3014](https://github.com/eclipse-ee4j/eclipselink/issues/3014), [#2902](https://github.com/eclipse-ee4j/eclipselink/issues/2902).
-- **Master work with no PR, and what to do next:** a prioritized list (updated 2026-12-01) that leaves out Robert Patrick's open PRs and overlapping work. See [Master work without PRs](Master-Work-Without-PRs). [#2816](https://github.com/eclipse-ee4j/eclipselink/issues/2816) (truncate reload) was fixed by [#3043](https://github.com/eclipse-ee4j/eclipselink/pull/3043) on 2026-11-28.
+- **Master work with no PR, and what to do next:** a prioritized list (updated 2026-12-02) that leaves out Robert Patrick's open PRs and overlapping work. See [Master work without PRs](Master-Work-Without-PRs). [#2816](https://github.com/eclipse-ee4j/eclipselink/issues/2816) (truncate reload) was fixed by [#3043](https://github.com/eclipse-ee4j/eclipselink/pull/3043) on 2026-11-28.
 - **Security:** one security-related item is being handled privately and is not covered on these pages.
 
 ## Work in flight
@@ -34,7 +34,7 @@ This is analysis on Doug's fork only. Nothing upstream was closed, labeled, comm
 | [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) | none | [#3](https://github.com/djclarke/eclipselink/pull/3) | `fix-2847-case-when-bare-alias-4.0` | 4.0 | CI green (JDK 17) | Review |
 | [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) | none | [#4](https://github.com/djclarke/eclipselink/pull/4) | `fix-2847-case-when-bare-alias-3.0` | 3.0 | CI green (JDK 11) after one re-run of an unrelated flake | Review |
 
-**Update 2026-12-01:** these went upstream. [#3073](https://github.com/eclipse-ee4j/eclipselink/pull/3073) (#2847, master) merged on 2026-12-01 and #2847 is closed. [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072) (#2861, master) and [#3074](https://github.com/eclipse-ee4j/eclipselink/pull/3074) (#2847, 5.0) are open.
+**Update 2026-12-02:** these went upstream. #2847 is merged on master ([#3073](https://github.com/eclipse-ee4j/eclipselink/pull/3073)) and 5.0 ([#3074](https://github.com/eclipse-ee4j/eclipselink/pull/3074)), and the issue is closed. [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072) (#2861, master) is open.
 
 ## Separate findings to follow up
 

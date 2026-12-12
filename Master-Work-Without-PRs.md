@@ -13,13 +13,13 @@ Robert's notes listed eight master follow-ups with no PR, and six areas from the
 | # | Robert's item | Status (2026-12-12) | Where |
 |---|---|---|---|
 | 1 | Initialize join-fetched collections on managed results | **Done** | Robert's [#3141](https://github.com/eclipse-ee4j/eclipselink/pull/3141), merged 2026-12-09. Review found three older bugs, filed as [#3145](https://github.com/eclipse-ee4j/eclipselink/issues/3145), [#3146](https://github.com/eclipse-ee4j/eclipselink/issues/3146) and [#3147](https://github.com/eclipse-ee4j/eclipselink/issues/3147). Whether it also covers the two related cases in his notes (a selected join in plain JPQL and in a Criteria array projection) was not checked |
-| 2 | Preserve hierarchy ordering with pagination | Open, no issue or PR | Backlog item 2 below. Related: [#3147](https://github.com/eclipse-ee4j/eclipselink/issues/3147) (paging counts joined rows) |
+| 2 | Preserve hierarchy ordering with pagination | Open, no issue or PR | Backlog item 1 below. Related: [#3147](https://github.com/eclipse-ee4j/eclipselink/issues/3147) (paging counts joined rows) |
 | 3 | Single-column `CriteriaQuery<Object[]>` results | **Done** | [#3065](https://github.com/eclipse-ee4j/eclipselink/pull/3065), merged 2026-11-30 |
 | 4 | SQL Server `ORDER BY` on scalar constants and parameters | **Done** | [#3077](https://github.com/eclipse-ee4j/eclipselink/pull/3077), merged 2026-12-06 |
-| 5 | Keep cache options when a runtime named query is recreated | Open, no issue | Backlog item 6 |
-| 6 | Keep ordered-collection cache invalidation through merge finalization | Open, no issue | Backlog item 5 |
+| 5 | Keep cache options when a runtime named query is recreated | Open, no issue | Backlog item 5 |
+| 6 | Keep ordered-collection cache invalidation through merge finalization | Open, no issue | Backlog item 4 |
 | 7 | Duplicate insert after change inspection and self-merge | Needs a retest | Robert's [#3097](https://github.com/eclipse-ee4j/eclipselink/pull/3097) (merged 2026-12-03) changed this code. Held back for Robert |
-| 8 | Two query-results cache defects | Open, no issue | Backlog item 7 |
+| 8 | Two query-results cache defects | Open, no issue | Backlog item 6 |
 | 9 | Schema management: `create(false)`/`drop(false)` and `truncate()` reload | **Done** | [#3089](https://github.com/eclipse-ee4j/eclipselink/pull/3089) (merged 2026-12-11, closes [#3076](https://github.com/eclipse-ee4j/eclipselink/issues/3076)) and [#3043](https://github.com/eclipse-ee4j/eclipselink/pull/3043) (merged 2026-11-28, closes #2816). The 5.0 backport is [#3088](https://github.com/eclipse-ee4j/eclipselink/issues/3088) |
 | 10 | Criteria API gaps | Open | 46 Criteria methods still throw "Not yet implemented" on `587f356`, the same count as on 2026-11-27 |
 | 11 | Static metamodel and method-declared queries | Open, not checked | Robert's area |
@@ -33,15 +33,14 @@ Robert's notes listed eight master follow-ups with no PR, and six areas from the
 
 | # | Work | Why | Size | Upstream | Notes |
 |---|---|---|---|---|---|
-| 1 | **Retest [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951) on master** | [#3042](https://github.com/eclipse-ee4j/eclipselink/pull/3042) (merged 2026-11-30) made IN batch row consumption local to each UnitOfWork. That is the code #2951 names | Small (retest) | Issue open | If it passes, close #2951 and link #3042. If it fails, it's a medium data-loss fix |
-| 2 | **Hierarchy ordering with pagination**: a to-many fetch join plus `setMaxResults()` appends PK ordering | Robert's item 2. Unblocked since #3041 merged | Medium | None on GitHub. It's a 2012-era Bugzilla bug, discussed on [#3025](https://github.com/eclipse-ee4j/eclipselink/pull/3025) | File a GitHub issue first. Do it together with [#3147](https://github.com/eclipse-ee4j/eclipselink/issues/3147), which is in the same paging code |
-| 3 | **[#2411](https://github.com/eclipse-ee4j/eclipselink/issues/2411): orphan rows left behind for a OneToMany inside an embeddable (woven entities)** | Data loss, reproduced with static weaving | Medium | Issue open | Orphan-removal area, next to the #3038 fix |
-| 4 | **[#2474](https://github.com/eclipse-ee4j/eclipselink/issues/2474): `MEMBER OF` with an embeddable**, and **[#2493](https://github.com/eclipse-ee4j/eclipselink/issues/2493): `ON x AND y LEFT JOIN` parse regression** | Standard JPQL that fails. #2493 is a 5.0 regression | Small to medium each | Issues open | Parser work, next to [#3044](https://github.com/eclipse-ee4j/eclipselink/issues/3044) |
-| 5 | **Keep ordered-collection cache invalidation through merge finalization** | Robert's item 6. #3045 kept the existing invalidation behavior, so the gap is still there | Medium | None. File one | Same change-record code as #3040 and #3045 |
-| 6 | **A recreated runtime named query loses `BYPASS`** | Robert's item 5. He reproduced it. Self-contained | Small | None. File one | |
-| 7 | **Query-results cache: a scalar is re-registered as an entity, and paginated unnamed report queries miss the cache** | Robert's item 8. He reproduced both. Lower priority | Small each | None | |
+| 1 | **Hierarchy ordering with pagination**: a to-many fetch join plus `setMaxResults()` appends PK ordering | Robert's item 2. Unblocked since #3041 merged | Medium | None on GitHub. It's a 2012-era Bugzilla bug, discussed on [#3025](https://github.com/eclipse-ee4j/eclipselink/pull/3025) | File a GitHub issue first. Do it together with [#3147](https://github.com/eclipse-ee4j/eclipselink/issues/3147), which is in the same paging code |
+| 2 | **[#2411](https://github.com/eclipse-ee4j/eclipselink/issues/2411): orphan rows left behind for a OneToMany inside an embeddable (woven entities)** | Data loss, reproduced with static weaving | Medium | Issue open | Orphan-removal area, next to the #3038 fix |
+| 3 | **[#2474](https://github.com/eclipse-ee4j/eclipselink/issues/2474): `MEMBER OF` with an embeddable**, and **[#2493](https://github.com/eclipse-ee4j/eclipselink/issues/2493): `ON x AND y LEFT JOIN` parse regression** | Standard JPQL that fails. #2493 is a 5.0 regression | Small to medium each | Issues open | Parser work, next to [#3044](https://github.com/eclipse-ee4j/eclipselink/issues/3044) |
+| 4 | **Keep ordered-collection cache invalidation through merge finalization** | Robert's item 6. #3045 kept the existing invalidation behavior, so the gap is still there | Medium | None. File one | Same change-record code as #3040 and #3045 |
+| 5 | **A recreated runtime named query loses `BYPASS`** | Robert's item 5. He reproduced it. Self-contained | Small | None. File one | |
+| 6 | **Query-results cache: a scalar is re-registered as an entity, and paginated unnamed report queries miss the cache** | Robert's item 8. He reproduced both. Lower priority | Small each | None | |
 
-**Moved out of the backlog since 2026-12-06:** [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856) (a map of embeddables drops an INSERT) is fixed by your [#3121](https://github.com/eclipse-ee4j/eclipselink/pull/3121) on master and [#3137](https://github.com/eclipse-ee4j/eclipselink/pull/3137) on 5.0. Join-fetch initialization is done by Robert's #3141.
+**Moved out of the backlog since 2026-12-06:** [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856) (a map of embeddables drops an INSERT) is fixed by your [#3121](https://github.com/eclipse-ee4j/eclipselink/pull/3121) on master and [#3137](https://github.com/eclipse-ee4j/eclipselink/pull/3137) on 5.0. Join-fetch initialization is done by Robert's #3141. [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951) (batch-fetched collection silently empty) is fixed by [#3042](https://github.com/eclipse-ee4j/eclipselink/pull/3042) on master and [#2993](https://github.com/eclipse-ee4j/eclipselink/pull/2993) on 5.0. The 2026-12-06 retest on master passed on H2, MySQL, SQL Server and PostgreSQL. The issue stays open until the reporter can verify it in a published build.
 
 ### Your open issues with no PR
 
@@ -71,7 +70,7 @@ Robert's notes listed eight master follow-ups with no PR, and six areas from the
 | **Join fetch (from the #3141 review)** | | |
 | [#3145](https://github.com/eclipse-ee4j/eclipselink/issues/3145) | Selecting an entity and its id generates `SELECT ID, ID ... ORDER BY ID`, which fails on Oracle and SQL Server | |
 | [#3146](https://github.com/eclipse-ee4j/eclipselink/issues/3146) | Pessimistic lock query on an entity with an outer `@JoinFetch` collection fails on PostgreSQL and Derby | |
-| [#3147](https://github.com/eclipse-ee4j/eclipselink/issues/3147) | `setFirstResult`/`setMaxResults` count joined rows, not entities, with a `@JoinFetch` collection | Pair with backlog item 2 |
+| [#3147](https://github.com/eclipse-ee4j/eclipselink/issues/3147) | `setFirstResult`/`setMaxResults` count joined rows, not entities, with a `@JoinFetch` collection | Pair with backlog item 1 |
 | **JPQL and tests** | | |
 | [#3044](https://github.com/eclipse-ee4j/eclipselink/issues/3044) | A bare identifier as the simple CASE operand fails | Left over from #2847 |
 | [#3142](https://github.com/eclipse-ee4j/eclipselink/issues/3142) | `SIZE()` on an element collection cross-joins every owner and returns wrong rows | Wrong results |

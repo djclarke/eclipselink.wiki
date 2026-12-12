@@ -1,46 +1,56 @@
 # Issue and PR backlog analysis
 
-Analysis of the open issue and pull request backlog on [eclipse-ee4j/eclipselink](https://github.com/eclipse-ee4j/eclipselink), checked against **master (6.0 / JPA 4.0)**. Snapshot of 2026-11-27, master at `40d48d51`.
+Analysis of the open issue and pull request backlog on [eclipse-ee4j/eclipselink](https://github.com/eclipse-ee4j/eclipselink), checked against **master (6.0 / JPA 4.0)**. First snapshot 2026-11-27 (master `40d48d51`). **Last refreshed 2026-12-12 (master `587f356`).**
 
-This is analysis on Doug's fork only. Nothing upstream was closed, labeled, commented on or merged as part of this work. Fixes listed under "work in flight" are review PRs on this fork and have not been proposed upstream yet.
+This is analysis on Doug's fork only. Nothing upstream was closed, labeled, commented on or merged as part of this analysis. The fixes it led to went upstream as normal PRs, listed below.
+
+## What was asked, and where it stands (2026-12-12)
+
+The work started from three asks:
+
+| Ask | Status | Details |
+|---|---|---|
+| **Triage the 36 open PRs** (2026-11-27 snapshot) against master | 8 merged, 3 closed without merging, 25 still open. Five merged 5.0 fixes now also have master versions | [Open PR backlog](Open-PR-Backlog) |
+| **Triage the open issues** (50 checked) and find what master still needs | 5 of the 50 are closed (#2776, #2816, #2847, #2856, #3038), all fixed by PRs from this work. About 10 more are fixed on master but still open and could be closed | [Open issue backlog](Open-Issue-Backlog) |
+| **Robert Patrick's "work needed" list:** 8 master follow-ups with no PR, plus 6 JPA 4.0 audit areas | 4 done (join-fetch initialization, `Object[]` Criteria results, SQL Server ORDER BY, SchemaManager create/drop and truncate), 1 needs a retest, 9 still open. The biggest open item is the Criteria API: 46 methods still throw "Not yet implemented" | [Master work without PRs](Master-Work-Without-PRs#roberts-list-where-each-item-stands) |
 
 ## Pages
 
 | Page | What it covers |
 |---|---|
-| [Open PR backlog](Open-PR-Backlog) | All 36 open upstream PRs: target branch, status on master, recommendation and rationale, plus a suggested merge order for master |
+| [Master work without PRs / JPA 4.0 gaps](Master-Work-Without-PRs) | **Start here.** Robert's list with the status of each item, then the prioritized backlog (no PR yet), Doug's open issues, larger JPA 4.0 work, what's in progress and what's merged |
+| [Open PR backlog](Open-PR-Backlog) | The 36 open upstream PRs from 2026-11-27: target branch, status on master, recommendation, and what has happened to each since |
 | [Open issue backlog](Open-Issue-Backlog) | 50 open upstream issues, most reproduced on a master build: already fixed, silent data loss, JPA 4.0 gaps the TCK misses, and the rest. Includes the #3017/#3019 completeness check and the CASE WHEN root cause |
-| [Master work without PRs / JPA 4.0 gaps](Master-Work-Without-PRs) | Robert Patrick's list of master follow-ups and JPA 4.0 audit gaps that have no PR, cross-referenced with upstream issues and this triage. Almost none have an upstream issue |
-| [Fix in flight: #2861 cache-key waits](Fix-2861-Cache-Key-Waits) | Master port of #2862/#2863, validation, review follow-ups and open questions |
-| [Fix in flight: #2847 CASE WHEN](Fix-2847-CASE-WHEN) | Parser fix for bare identifiers in a searched CASE WHEN, with backports to 5.0, 4.0 and 3.0 |
+| [#2861 cache-key waits](Fix-2861-Cache-Key-Waits) | Master port of #2862/#2863, now upstream draft PR #3072 |
+| [#2847 CASE WHEN](Fix-2847-CASE-WHEN) | Parser fix for bare identifiers in a searched CASE WHEN. Merged on master and 5.0 |
 
 ## Headlines
 
-- **Branch layout changed under the backlog.** master became 6.0 on 2026-11-10 ([#2996](https://github.com/eclipse-ee4j/eclipselink/pull/2996)), and 5.0 was cut on 2026-11-03. Many open fix PRs now sit on 5.0 with no master port. Most differ from master only in copyright headers. Real conflicts: #2988, #2760, #2863, #3021.
-- **Master has a latent IllegalMonitorStateException** in three cache-key wait paths. Fixed by the #2861 port below.
-- **Silent data-loss bugs with no PR:** [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856), [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951), [#2411](https://github.com/eclipse-ee4j/eclipselink/issues/2411). These are the top candidates for new work. ([#3038](https://github.com/eclipse-ee4j/eclipselink/issues/3038) was fixed by [#3101](https://github.com/eclipse-ee4j/eclipselink/pull/3101) on 2026-12-06.)
-- **JPA 4.0 gaps the TCK misses:** [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776) (CAST to Double on PostgreSQL and Oracle), plus alias-less and enum JPQL cases.
-- **Already fixed on master, still open:** [#3017](https://github.com/eclipse-ee4j/eclipselink/issues/3017), [#3014](https://github.com/eclipse-ee4j/eclipselink/issues/3014), [#2902](https://github.com/eclipse-ee4j/eclipselink/issues/2902).
-- **Master work with no PR, and what to do next:** a prioritized list (updated 2026-12-06) that leaves out Robert Patrick's open PRs and overlapping work. See [Master work without PRs](Master-Work-Without-PRs). [#2816](https://github.com/eclipse-ee4j/eclipselink/issues/2816) (truncate reload) was fixed by [#3043](https://github.com/eclipse-ee4j/eclipselink/pull/3043) on 2026-11-28.
+- **Most of the silent data-loss bugs found in triage are fixed.** [#3038](https://github.com/eclipse-ee4j/eclipselink/issues/3038) (detach then merge, [#3101](https://github.com/eclipse-ee4j/eclipselink/pull/3101)) and [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856) (map-keyed element collections, [#3121](https://github.com/eclipse-ee4j/eclipselink/pull/3121)) are fixed on master and 5.0. [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951) needs a retest after #3042, and [#2411](https://github.com/eclipse-ee4j/eclipselink/issues/2411) is still open.
+- **The JPA 4.0 gaps the TCK missed are fixed on master:** [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776) CAST types ([#3087](https://github.com/eclipse-ee4j/eclipselink/pull/3087)), [#2816](https://github.com/eclipse-ee4j/eclipselink/issues/2816) truncate reload ([#3043](https://github.com/eclipse-ee4j/eclipselink/pull/3043)), [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) CASE WHEN ([#3073](https://github.com/eclipse-ee4j/eclipselink/pull/3073)) and [#3076](https://github.com/eclipse-ee4j/eclipselink/issues/3076) `create(false)`/`drop(false)` ([#3089](https://github.com/eclipse-ee4j/eclipselink/pull/3089)). 5.0 ports of the CAST and SchemaManager fixes are tracked in [#3086](https://github.com/eclipse-ee4j/eclipselink/issues/3086) and [#3088](https://github.com/eclipse-ee4j/eclipselink/issues/3088).
+- **Database coverage is wider.** Fixes from this work were checked on H2, Derby, PostgreSQL, MySQL, MariaDB, Oracle 23ai, SQL Server and Db2. That turned up platform bugs that are now fixed (H2 #3052, Oracle #3053, SQL Server #963 and #3037, MySQL #3060) or filed as follow-ups (listed on [Master work without PRs](Master-Work-Without-PRs#your-open-issues-with-no-pr)).
+- **The 5.0 fixes that had no master port now have one**, except [#2862](https://github.com/eclipse-ee4j/eclipselink/pull/2862) (cache-key waits, master version in draft [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072)). See the [PR backlog](Open-PR-Backlog#status-on-2026-12-12).
+- **Still fixed on master but open on GitHub:** [#3017](https://github.com/eclipse-ee4j/eclipselink/issues/3017), [#3014](https://github.com/eclipse-ee4j/eclipselink/issues/3014), [#2902](https://github.com/eclipse-ee4j/eclipselink/issues/2902), and the issues behind the merged 5.0 and master ports ([#2965](https://github.com/eclipse-ee4j/eclipselink/issues/2965), [#2967](https://github.com/eclipse-ee4j/eclipselink/issues/2967), [#2899](https://github.com/eclipse-ee4j/eclipselink/issues/2899), [#2720](https://github.com/eclipse-ee4j/eclipselink/issues/2720), [#2916](https://github.com/eclipse-ee4j/eclipselink/issues/2916), [#3008](https://github.com/eclipse-ee4j/eclipselink/issues/3008), [#3009](https://github.com/eclipse-ee4j/eclipselink/issues/3009)). Closing them needs a maintainer to confirm the remaining branch ports.
 - **Security:** one security-related item is being handled privately and is not covered on these pages.
 
 ## Work in flight
 
-| Issue | Upstream PRs | Fork PR | Branch | Target | Status (2026-11-27) | Next step |
-|---|---|---|---|---|---|---|
-| [#2861](https://github.com/eclipse-ee4j/eclipselink/issues/2861) | [#2862](https://github.com/eclipse-ee4j/eclipselink/pull/2862) (5.0), [#2863](https://github.com/eclipse-ee4j/eclipselink/pull/2863) (4.0) | [#1](https://github.com/djclarke/eclipselink/pull/1) | `fix/cache-key-condition-waits-master` | master | CI green (MySQL, JDK 21), 6 review follow-ups in | Decide on bounding ORIGIN mode, then retarget upstream |
-| [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) | none | [#2](https://github.com/djclarke/eclipselink/pull/2) | `fix-2847-case-when-bare-alias` | master | CI green | Review, then retarget upstream |
-| [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) | none | [#5](https://github.com/djclarke/eclipselink/pull/5) | `fix-2847-case-when-bare-alias-5.0` | 5.0 | Local tests pass, fork CI not run yet (needs a manual workflow run) | Run CI, review |
-| [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) | none | [#3](https://github.com/djclarke/eclipselink/pull/3) | `fix-2847-case-when-bare-alias-4.0` | 4.0 | CI green (JDK 17) | Review |
-| [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) | none | [#4](https://github.com/djclarke/eclipselink/pull/4) | `fix-2847-case-when-bare-alias-3.0` | 3.0 | CI green (JDK 11) after one re-run of an unrelated flake | Review |
+| Work | Upstream | Status (2026-12-12) | Next step |
+|---|---|---|---|
+| [#2861](https://github.com/eclipse-ee4j/eclipselink/issues/2861) cache-key waits, master | [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072) (draft) | Rebased onto master `fc73bb2`, head `5dd21cd`. Several rounds of review by Robert, each addressed. No-contention benchmark shows no measurable cost | Robert to agree the post-commit merge behaviour change; then mark ready |
+| 2.7 release publishing ([#3155](https://github.com/eclipse-ee4j/eclipselink/issues/3155)) | [#3156](https://github.com/eclipse-ee4j/eclipselink/pull/3156) | Open, 2.7 build and release scripts only | Review |
+| 5.0 ports of #3087 and #3089 | [#3086](https://github.com/eclipse-ee4j/eclipselink/issues/3086), [#3088](https://github.com/eclipse-ee4j/eclipselink/issues/3088) | Issues filed; master fixes merged 2026-12-11 | Start the ports |
 
-**Update 2026-12-02:** these went upstream. #2847 is merged on master ([#3073](https://github.com/eclipse-ee4j/eclipselink/pull/3073)) and 5.0 ([#3074](https://github.com/eclipse-ee4j/eclipselink/pull/3074)), and the issue is closed. [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072) (#2861, master) is open.
+The earlier fork review PRs (fork #1 to #5) have all gone upstream and are closed. Their work merged as #3073/#3074 (#2847) or is in #3072 (#2861). The 4.0 and 3.0 versions of the #2847 fix were not taken upstream, since fixes now target master and 5.0 only.
 
 ## Separate findings to follow up
 
-- `ConcurrencyManager` acquire loops spin with the default acquire wait time, because `Condition.await(0, …)` returns at once where `Object.wait(0)` waited forever. Needs its own issue. Details on the [#2861 page](Fix-2861-Cache-Key-Waits).
-- [#3019](https://github.com/eclipse-ee4j/eclipselink/pull/3019) (fix for #3017) lets `LOWER(entityAlias)` and similar through to invalid SQL that 5.0.2 rejected at parse time. Details on the [issue backlog page](Open-Issue-Backlog).
+- `ConcurrencyManager` acquire loops spin with the default acquire wait time, because `Condition.await(0, …)` returns at once where `Object.wait(0)` waited forever. Still needs its own issue. Details on the [#2861 page](Fix-2861-Cache-Key-Waits).
+- [#3019](https://github.com/eclipse-ee4j/eclipselink/pull/3019) (fix for #3017) lets `LOWER(entityAlias)` and similar through to invalid SQL that 5.0.2 rejected at parse time. Details on the [issue backlog page](Open-Issue-Backlog). Not yet raised upstream.
 
 ## Method
 
-Code reading of each PR and issue against master, `git apply --check` / `--3way` of each PR onto master, and reproductions on a master build (JDK 21, H2 2.3.232) with a control query per case. CI status, review comments and ECA status of upstream PRs were not checked. Each page has its own method section.
+Code reading of each PR and issue against master, `git apply --check` / `--3way` of each PR onto master, and reproductions on a master build (JDK 21, H2 2.3.232) with a control query per case. Status refreshes use GitHub search of the upstream repository and a sparse clone of current master. CI status, review comments and ECA status of other people's PRs were not checked. Each page has its own method section.
+
+---
+*AI disclosure: these pages were prepared with the assistance of Claude Code (Anthropic) and reviewed by Doug Clarke.*

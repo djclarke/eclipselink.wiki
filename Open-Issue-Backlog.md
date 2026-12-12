@@ -2,15 +2,17 @@
 ← [Back to the backlog index](Issue-and-PR-Backlog-analysis)
 
 
-*Analysis as of 2026-11-27, against master commit 40d48d51. 50 open issues were checked. Each was looked at in the code, and most were also run as a reproduction on a master build (H2 2.3.232, JDK 21).*
+*Analysis as of 2026-11-27, against master commit 40d48d51, with a status update on 2026-12-12 (master `587f356`). 50 open issues were checked. Each was looked at in the code, and most were also run as a reproduction on a master build (H2 2.3.232, JDK 21).*
 
 This page is analysis only. No issues were closed, labeled or commented on as part of this work.
 
 ## Key findings
 
-- **Branch layout:** master became 6.0 on 2026-11-10 (#2996). Open fix PRs that used to target "master" now target 5.0, and none of them has a master port. A 3-way apply shows that most of them differ from master only in their copyright headers. The PRs with real conflicts are #2988, #2760, #2863 and #3021.
-- **Silent data loss with no PR:** #3038, #2856, #2951 and #2411.
-- **JPA 4.0 gaps the TCK misses:** #2816 and #2776, plus the alias-less and enum JPQL cases listed in that section below.
+**Update 2026-12-12:** 5 of the 50 issues are now closed, all by fixes from this work: #3038, #2856, #2776, #2816 and #2847. Another 10 are fixed on master but still open on GitHub: #3017, #3014, #2902, #2965, #2967, #2899, #2720, #2916, #3008 and #3009. The rows below show the current state in **bold**.
+
+- **Branch layout:** master became 6.0 on 2026-11-10 (#2996). Open fix PRs that used to target "master" now target 5.0. *(2026-11-27: none had a master port. By 2026-12-12 #2988, #2990, #2991, #2993 and #2917 all have master versions.)*
+- **Silent data loss with no PR:** #3038, #2856, #2951 and #2411. *(2026-12-12: #3038 and #2856 fixed; #2951 needs a retest after #3042; #2411 still open.)*
+- **JPA 4.0 gaps the TCK misses:** #2816 and #2776, plus the alias-less and enum JPQL cases listed in that section below. *(2026-12-12: #2816, #2776 and #2847 fixed on master.)*
 
 ## Already fixed, or can close
 
@@ -27,26 +29,26 @@ This page is analysis only. No issues were closed, labeled or commented on as pa
 
 | Issue | Title | Affected branches | Status on master | Category | Recommendation |
 |---|---|---|---|---|---|
-| [#3038](https://github.com/eclipse-ee4j/eclipselink/issues/3038) | detach() followed by merge() in the same transaction deletes an entity via orphan removal | 4.0.9, 5.0.0, master | **Fixed by [#3101](https://github.com/eclipse-ee4j/eclipselink/pull/3101) (merged 2026-12-06), issue closed** | UnitOfWork / merge | Done. The 5.0 port is tracked in #3099 |
-| [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856) | AggregateCollectionMapping: map key excluded from element identity in compareObjectsAndWrite, causing silent loss of INSERT (probably also DELETE) | 5.0.1, master | Reproduced: the second INSERT is silently dropped | ElementCollection | High priority, no PR. The map key must be part of the element identity in AggregateCollectionMapping |
-| [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951) | BatchFetchType.IN: lazily batch-fetched collection is silently empty if another object of the same batch was instantiated within a transaction | 4.0.9, 5.0.1, master | Code unchanged (BatchValueHolder:87-95) | Batch fetch | High priority, no PR. The issue has a full root-cause analysis |
+| [#3038](https://github.com/eclipse-ee4j/eclipselink/issues/3038) | detach() followed by merge() in the same transaction deletes an entity via orphan removal | 4.0.9, 5.0.0, master | **Fixed by [#3101](https://github.com/eclipse-ee4j/eclipselink/pull/3101) (merged 2026-12-06), issue closed** | UnitOfWork / merge | Done. 5.0: [#3136](https://github.com/eclipse-ee4j/eclipselink/pull/3136) (merged 2026-12-08) |
+| [#2856](https://github.com/eclipse-ee4j/eclipselink/issues/2856) | AggregateCollectionMapping: map key excluded from element identity in compareObjectsAndWrite, causing silent loss of INSERT (probably also DELETE) | 5.0.1, master | **Fixed by [#3121](https://github.com/eclipse-ee4j/eclipselink/pull/3121) (merged 2026-12-08), issue closed** | ElementCollection | Done. 5.0: [#3137](https://github.com/eclipse-ee4j/eclipselink/pull/3137) (merged 2026-12-08) |
+| [#2951](https://github.com/eclipse-ee4j/eclipselink/issues/2951) | BatchFetchType.IN: lazily batch-fetched collection is silently empty if another object of the same batch was instantiated within a transaction | 4.0.9, 5.0.1, master | **2026-12-12: [#3042](https://github.com/eclipse-ee4j/eclipselink/pull/3042) (merged 2026-11-30) rewrote the batch-read code this names. Not retested** | Batch fetch | Retest on master. If fixed, close with a pointer to #3042 |
 | [#2411](https://github.com/eclipse-ee4j/eclipselink/issues/2411) | Rows of a OneToMany relationship are not deleted if it is defined in an embeddable | 2.7.15, master | Reproduced with static weaving (1 row left, expected 0) | Embeddable / orphanRemoval | No PR. Fix on master |
-| [#3008](https://github.com/eclipse-ee4j/eclipselink/issues/3008) | CollectionChangeRecord.updateReferences does not remap orderedChangeObjectList, so ordered list ADDs are lost on multi-flush commits | 2.7, 3.0, master | Fixed on 2.7 and 3.0 only | Cache coordination | Review and merge #3040 (master, applies cleanly). 4.0 and 5.0 have no port yet |
-| [#3009](https://github.com/eclipse-ee4j/eclipselink/issues/3009) | OrderedListContainerPolicy.mergeChanges adds null to cached ordered lists when the added object is not in the remote cache | 2.7, 3.0, master | Fixed on 2.7 and 3.0 only | Cache coordination | Covered by #3040, as for #3008 |
-| [#2965](https://github.com/eclipse-ee4j/eclipselink/issues/2965) | LEFT_FETCH hint becomes an inner join after a BATCH query with the same JPQL; rows are silently dropped | 5.0.1, 5.0.2, master | Reproduced: LEFT_FETCH becomes an inner join after BATCH (1 row, expected 2) | Query cache | #2988 (5.0) needs a real port, because it conflicts with ReportQuery cloning |
-| [#2916](https://github.com/eclipse-ee4j/eclipselink/issues/2916) | Wrong values when selecting the same embeddable through different identification variables | 3.0.4 to 5.0.3-RC1, master | Reproduced: returns [2, 2], expected [1, 2] | Report query | Forward-port #2917 (5.0). The conflict is in the header only |
-| [#2899](https://github.com/eclipse-ee4j/eclipselink/issues/2899) | Elements added to an @OrderBy @OneToMany(mappedBy) list after a flush are missing from the shared cache | 5.0, master | Same code on master | Cache | Forward-port #2991 (applies cleanly). Check for overlap with #3040 |
-| [#2967](https://github.com/eclipse-ee4j/eclipselink/issues/2967) | Wrong database statements for ManyToMany relations in combination with uow.hasChanges() | 5.0, master | Same code on master | UnitOfWork | Forward-port #2990 (header-only conflict) |
+| [#3008](https://github.com/eclipse-ee4j/eclipselink/issues/3008) | CollectionChangeRecord.updateReferences does not remap orderedChangeObjectList, so ordered list ADDs are lost on multi-flush commits | 2.7, 3.0, master | **Fixed on master by [#3040](https://github.com/eclipse-ee4j/eclipselink/pull/3040) (merged 2026-11-27); issue still open** | Cache coordination | Close for master once 4.0/5.0 are decided |
+| [#3009](https://github.com/eclipse-ee4j/eclipselink/issues/3009) | OrderedListContainerPolicy.mergeChanges adds null to cached ordered lists when the added object is not in the remote cache | 2.7, 3.0, master | **Fixed on master by [#3040](https://github.com/eclipse-ee4j/eclipselink/pull/3040) (merged 2026-11-27); issue still open** | Cache coordination | As for #3008 |
+| [#2965](https://github.com/eclipse-ee4j/eclipselink/issues/2965) | LEFT_FETCH hint becomes an inner join after a BATCH query with the same JPQL; rows are silently dropped | 5.0.1, 5.0.2, master | **Fixed by [#2988](https://github.com/eclipse-ee4j/eclipselink/pull/2988) (5.0) and [#3096](https://github.com/eclipse-ee4j/eclipselink/pull/3096) (master), merged 2026-12-03; issue still open** | Query cache | Close |
+| [#2916](https://github.com/eclipse-ee4j/eclipselink/issues/2916) | Wrong values when selecting the same embeddable through different identification variables | 3.0.4 to 5.0.3-RC1, master | **Fixed by [#2917](https://github.com/eclipse-ee4j/eclipselink/pull/2917) (5.0, 2026-12-08) and [#3144](https://github.com/eclipse-ee4j/eclipselink/pull/3144) (master, 2026-12-09); issue still open** | Report query | Close for master and 5.0. 4.0 PR #2918 still open |
+| [#2899](https://github.com/eclipse-ee4j/eclipselink/issues/2899) | Elements added to an @OrderBy @OneToMany(mappedBy) list after a flush are missing from the shared cache | 5.0, master | **Fixed by [#2991](https://github.com/eclipse-ee4j/eclipselink/pull/2991) (5.0) and [#3045](https://github.com/eclipse-ee4j/eclipselink/pull/3045) (master); issue still open** | Cache | Close |
+| [#2967](https://github.com/eclipse-ee4j/eclipselink/issues/2967) | Wrong database statements for ManyToMany relations in combination with uow.hasChanges() | 5.0, master | **Fixed by [#2990](https://github.com/eclipse-ee4j/eclipselink/pull/2990) (5.0) and [#3097](https://github.com/eclipse-ee4j/eclipselink/pull/3097) (master), merged 2026-12-03; issue still open** | UnitOfWork | Close |
 | [#2929](https://github.com/eclipse-ee4j/eclipselink/issues/2929) | Record @Embeddable with @OneToMany: persist() on an already-loaded child re-INSERTs it (duplicate key) | 5.0, master | Same code on master | Records / embeddable | Forward-port #2930 (applies cleanly) |
-| [#2720](https://github.com/eclipse-ee4j/eclipselink/issues/2720) | Fractured clone graph, silent data loss and deadlocks when triggering indirection after beginEarlyTransaction() | native API, master | Same code on master | UnitOfWork | Forward-port #2993 (header-only conflict) |
+| [#2720](https://github.com/eclipse-ee4j/eclipselink/issues/2720) | Fractured clone graph, silent data loss and deadlocks when triggering indirection after beginEarlyTransaction() | native API, master | **Fixed by [#2993](https://github.com/eclipse-ee4j/eclipselink/pull/2993) (5.0) and [#3042](https://github.com/eclipse-ee4j/eclipselink/pull/3042) (master); issue still open** | UnitOfWork | Close |
 
 ## JPA 4.0 / JPQL compliance gaps not caught by the TCK
 
 | Issue | Title | Affected branches | Status on master | Category | Recommendation |
 |---|---|---|---|---|---|
 | [#2816](https://github.com/eclipse-ee4j/eclipselink/issues/2816) | SchemaManager.truncate() does not re-import data from jakarta.persistence.sql-load-script-source | 3.2 API, master | **Fixed by [#3043](https://github.com/eclipse-ee4j/eclipselink/pull/3043) (merged 2026-11-28), issue closed** | SchemaManager | Done |
-| [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776) | Oracle and Postgres using DOUBLE instead of DOUBLE PRECISION for CAST | 5.0.0, master | Reproduced: CAST(x AS Double) emits DOUBLE on PostgreSQL and Oracle | Platform SQL | Map JPQL cast types to each platform's type names. The TCK on Derby misses this |
-| [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) | JPQL: attribute inside CASE WHEN fails in queries without an identification variable | 5.0.1, master | Reproduced: SELECT and DELETE throw JPQLException, UPDATE throws NPE | JPQL (implicit this) | Fix in review on the fork: see [#2847 CASE WHEN fix](Fix-2847-CASE-WHEN). Matters for Jakarta Data |
+| [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776) | Oracle and Postgres using DOUBLE instead of DOUBLE PRECISION for CAST | 5.0.0, master | **Fixed by [#3087](https://github.com/eclipse-ee4j/eclipselink/pull/3087) (merged 2026-12-11), issue closed** | Platform SQL | Done. 5.0 port: [#3086](https://github.com/eclipse-ee4j/eclipselink/issues/3086). Follow-ups #3109 to #3111, #3148 |
+| [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) | JPQL: attribute inside CASE WHEN fails in queries without an identification variable | 5.0.1, master | **Fixed by [#3073](https://github.com/eclipse-ee4j/eclipselink/pull/3073) (master) and [#3074](https://github.com/eclipse-ee4j/eclipselink/pull/3074) (5.0), merged 2026-12-01, issue closed** | JPQL (implicit this) | Done. See [#2847 CASE WHEN fix](Fix-2847-CASE-WHEN). Simple-CASE operand left over as [#3044](https://github.com/eclipse-ee4j/eclipselink/issues/3044) |
 | [#2758](https://github.com/eclipse-ee4j/eclipselink/issues/2758) | JPQL bulk UPDATE drops fully-qualified enum literal in SET clause when target field is unqualified (no alias) | 5.0.0, master | Reproduced: SQL is SET STATUS = WHERE | JPQL (no alias) | Forward-port #2761 (5.0). It applies cleanly with a 3-way merge |
 | [#2848](https://github.com/eclipse-ee4j/eclipselink/issues/2848) | JPQL: enum literal or parameter inside CASE, COALESCE or NULLIF ignores the attribute's enum mapping | 5.0.x, master | Reproduced: enums are bound as ordinals inside CASE, COALESCE and NULLIF | JPQL / enums | Rebase #2850 (master). The conflict is in the header only |
 | [#2474](https://github.com/eclipse-ee4j/eclipselink/issues/2474) | SQLDataException because EclipseLink supplies Embeddable instance instead of embeddable attribute to SQL | 5.0.0-B08, master | Reproduced: the embeddable object itself is bound to SQL | JPQL MEMBER OF | No PR. Fix on master |
@@ -108,7 +110,12 @@ A fix in the parser would close all three. A fix that only qualifies names with 
 2. On master, fix the WHEN fallback. This closes #2847 and the CASE cases.
 3. Backport each fix as its own small change.
 
+**Status 2026-12-12:** step 2 is done. The parser fix merged as [#3073](https://github.com/eclipse-ee4j/eclipselink/pull/3073) (master) and [#3074](https://github.com/eclipse-ee4j/eclipselink/pull/3074) (5.0), and #2847 is closed. The simple-CASE operand gap is filed as [#3044](https://github.com/eclipse-ee4j/eclipselink/issues/3044). Step 1, the #3019 grammar regression, has not been raised upstream yet.
+
 ## Method
 
 - Master 40d48d51 (core, jpql, jpa) was built with JDK 21. A standalone Java SE harness used programmatic `PersistenceConfiguration` and H2 2.3.232, with a control query for each case. Static weaving used the StaticWeave tool. The 5.0.2 release from Maven Central served as the "before" baseline.
 - For each linked PR, the `pull/N/head` diff was taken against its base branch, and `git apply --3way` was run onto master. This separates header-only conflicts from real ones.
+
+---
+*AI disclosure: this page was prepared with the assistance of Claude Code (Anthropic) and reviewed by Doug Clarke.*

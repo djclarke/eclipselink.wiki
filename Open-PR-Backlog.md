@@ -2,7 +2,7 @@
 
 ← [Back to the backlog index](Issue-and-PR-Backlog-analysis)
 
-Snapshot of 2026-11-27. It covers the 36 open PRs on eclipse-ee4j/eclipselink at that date. This was a code-reading review: the PRs were not built or run, except the #2862 master port described below.
+Snapshot of 2026-11-27, with a status update on 2026-12-12. It covers the 36 PRs that were open on eclipse-ee4j/eclipselink on 2026-11-27. This was a code-reading review: the PRs were not built or run, except the #2862 master port described below.
 
 **How it was done**
 - **Target branch:** inferred by comparing each PR head with master, 5.0, 4.0, 3.0 and 2.7. 5.0 was cut from master on 2026-11-03 (d1ba286657). PRs opened before then with no branch tag are shown as "master (pre-5.0 split)" and probably need to land on both master and 5.0.
@@ -12,15 +12,33 @@ Snapshot of 2026-11-27. It covers the 36 open PRs on eclipse-ee4j/eclipselink at
 ## Summary
 
 - **Most fixes are needed on master too.** Master has the same problem for nearly every PR. Port them forward rather than merging them only to the older branch. The one exception is #2760, which master already fixes.
-- **Master has a latent IllegalMonitorStateException.** `UnitOfWorkIdentityMapAccessor`, `IsolatedClientSessionIdentityMapAccessor` and `ObjectChangeSet.getObjectForMerge` call `cacheKey.wait(..)` while holding the key's `ReentrantLock`, not its monitor. #2862 fixes it. Master port in review on the fork: see [#2861 cache-key waits](Fix-2861-Cache-Key-Waits).
+- **Master has a latent IllegalMonitorStateException.** `UnitOfWorkIdentityMapAccessor`, `IsolatedClientSessionIdentityMapAccessor` and `ObjectChangeSet.getObjectForMerge` call `cacheKey.wait(..)` while holding the key's `ReentrantLock`, not its monitor. #2862 fixes it. Master version is upstream draft #3072: see [#2861 cache-key waits](Fix-2861-Cache-Key-Waits).
 - **The null-guard PRs #2933 and #2934 move the NPE rather than remove it.** #3040 fixes the cause on master.
 - **2.7 and 3.0 gain shared PESSIMISTIC_READ locks (#2739, #3021) that master lacks.** Decide what 6.0 does before merging #3021.
 - **Lock-cluster PRs overlap.** #2860, #2862/#2863, #2963 and #2660 change the same lock code. Merge them in a fixed order, rebasing each in turn.
 - **Several 2018–2023 PRs are cheaper to redo on master than to rebase.** These are #298, #536, #1465, #1702 and #1842.
 
-Suggested order for master: ~~#3040~~ (merged 2026-11-27), #2862, #2860, #2963, #2917, #2991, #2990, #2993, #2988, #2850, then decide on #3021.
+Suggested order for master (2026-11-27): ~~#3040~~, #2862, ~~#2860~~, #2963, ~~#2917~~, ~~#2991~~, ~~#2990~~, ~~#2993~~, ~~#2988~~, #2850, then decide on #3021. Struck-through items are merged on master (directly or as a master port) as of 2026-12-12.
 
-## All 36 open PRs
+## Status on 2026-12-12
+
+Of the 36 PRs: **8 merged, 3 closed without merging, 25 still open.**
+
+| PR | What happened | Master version |
+|---|---|---|
+| [#3040](https://github.com/eclipse-ee4j/eclipselink/pull/3040) | Merged 2026-11-27 (master) | Is the master fix |
+| [#2993](https://github.com/eclipse-ee4j/eclipselink/pull/2993) | Merged to 5.0 2026-11-27 | [#3042](https://github.com/eclipse-ee4j/eclipselink/pull/3042) (robertpatrick), merged 2026-11-30 |
+| [#2991](https://github.com/eclipse-ee4j/eclipselink/pull/2991) | Merged to 5.0 2026-11-28 | [#3045](https://github.com/eclipse-ee4j/eclipselink/pull/3045) (robertpatrick), merged 2026-11-30 |
+| [#2992](https://github.com/eclipse-ee4j/eclipselink/pull/2992) | Merged to 5.0 2026-11-28 (build only) | Not checked |
+| [#2988](https://github.com/eclipse-ee4j/eclipselink/pull/2988), [#2990](https://github.com/eclipse-ee4j/eclipselink/pull/2990) | Merged to 5.0 2026-12-03 | [#3096](https://github.com/eclipse-ee4j/eclipselink/pull/3096) and [#3097](https://github.com/eclipse-ee4j/eclipselink/pull/3097) (robertpatrick), merged 2026-12-03 |
+| [#2917](https://github.com/eclipse-ee4j/eclipselink/pull/2917) | Merged to 5.0 2026-12-08 | [#3144](https://github.com/eclipse-ee4j/eclipselink/pull/3144) (robertpatrick), merged 2026-12-09. The 4.0 version #2918 is still open |
+| [#2860](https://github.com/eclipse-ee4j/eclipselink/pull/2860) | Merged 2026-12-09 (master) | Is the master fix |
+| [#298](https://github.com/eclipse-ee4j/eclipselink/pull/298), [#369](https://github.com/eclipse-ee4j/eclipselink/pull/369), [#536](https://github.com/eclipse-ee4j/eclipselink/pull/536) | Closed without merging 2026-12-08 | #298 and #536 were recommended for closing or a redo on master. #369 (CacheKey protected foreign keys) was recommended for a master port, which nobody has picked up |
+| [#2862](https://github.com/eclipse-ee4j/eclipselink/pull/2862), [#2863](https://github.com/eclipse-ee4j/eclipselink/pull/2863) | Still open (5.0, 4.0) | Master version is draft [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072). See [#2861 cache-key waits](Fix-2861-Cache-Key-Waits) |
+
+The other 23 are unchanged since 2026-11-27. Robert Patrick has commented on most of the long-standing ones, so they are not on the [master work list](Master-Work-Without-PRs). Since the snapshot, new PRs from this work went upstream and merged; they are listed on [Master work without PRs](Master-Work-Without-PRs#3-done-merged-upstream).
+
+## All 36 PRs open on 2026-11-27
 
 Titles are shortened.
 
@@ -62,3 +80,6 @@ Titles are shortened.
 | [#1465](https://github.com/eclipse-ee4j/eclipselink/pull/1465) | Left join fetch on embeddable element collection | 4.0 (2020) | Unknown; conflicts | Close; keep the reproducer | Aggregate registration silently returns null; swallowed NPEs in the metamodel |
 | [#536](https://github.com/eclipse-ee4j/eclipselink/pull/536) | Skip no-op UPDATE for an all-null aggregate (Bug 551815) | 3.0 (2019) | Affected; conflicts | Redo against master | Sound logic, shallow null check only |
 | [#298](https://github.com/eclipse-ee4j/eclipselink/pull/298) | Cascade detach to uninstantiated indirection (Bug 541391) | 3.0 (2018) | Probably affected; conflicts | Close; open an issue to check master | Author account deleted; branch has merges |
+
+---
+*AI disclosure: this page was prepared with the assistance of Claude Code (Anthropic) and reviewed by Doug Clarke.*

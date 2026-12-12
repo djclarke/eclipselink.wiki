@@ -1,8 +1,16 @@
-# Fix in flight: #2847 CASE WHEN with bare identifiers
+# Fix: #2847 CASE WHEN with bare identifiers
 
 ← [Back to the backlog index](Issue-and-PR-Backlog-analysis)
 
-*Status as of 2026-11-27. These are review PRs on the fork, not upstream PRs yet.*
+## Status on 2026-12-12: merged
+
+- **Master:** [#3073](https://github.com/eclipse-ee4j/eclipselink/pull/3073), merged 2026-12-01.
+- **5.0:** [#3074](https://github.com/eclipse-ee4j/eclipselink/pull/3074), merged 2026-12-01.
+- Issue [#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847) is closed.
+- **4.0 and 3.0:** the fork PRs were closed and not taken upstream, since fixes now target master and 5.0 only. They can be revived if a 4.0 or 3.0 release needs the fix.
+- **Left over:** the simple-CASE operand form is filed as [#3044](https://github.com/eclipse-ee4j/eclipselink/issues/3044).
+
+The rest of this page is the original 2026-11-27 write-up, when these were fork review PRs.
 
 
 Upstream issue: [eclipse-ee4j/eclipselink#2847](https://github.com/eclipse-ee4j/eclipselink/issues/2847), "JPQL: attribute inside CASE WHEN fails in queries without an identification variable".
@@ -40,7 +48,7 @@ The same root cause also misparses other queries on every branch, even when an a
 
 Not fixed (separate grammar rule): the simple-CASE operand `CASE e WHEN 'Unix'` still fails with "missing identification variable". `CASE VALUE(e) WHEN 'Unix'` works.
 
-## Fork review PRs
+## Fork review PRs (2026-11-27, all now closed)
 
 | Upstream branch | Fork PR | Branch | Commit | Local tests | Full CI (fork) | Left before upstream |
 |---|---|---|---|---|---|---|
@@ -50,3 +58,6 @@ Not fixed (separate grammar rule): the simple-CASE operand `CASE e WHEN 'Unix'` 
 | 3.0 | [#4](https://github.com/djclarke/eclipselink/pull/4) | `fix-2847-case-when-bare-alias-3.0` | 2d819da48a | AllHermesTests 113,654 / 0 failures | Green (JDK 11) after one re-run. The first run failed `LockOnCloneTest` in the core tests, an unrelated module, which passed on the 3.0 base commit | Doug's review, retarget to `3.0` |
 
 All the backports are `cherry-pick -x` of 638c372bf9. On 5.0, 4.0 and 3.0 the only conflict was master-only "CASE without ELSE" tests in `CaseExpressionTest`, which were dropped.
+
+---
+*AI disclosure: this page was prepared with the assistance of Claude Code (Anthropic) and reviewed by Doug Clarke.*

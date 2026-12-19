@@ -2,14 +2,25 @@
 
 ← [Back to the backlog index](Issue-and-PR-Backlog-analysis)
 
-## Status on 2026-12-12
+## Status on 2026-12-19: merged
 
-- **Upstream draft PR [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072)**, opened 2026-12-01 from the same branch. The fork PR is closed. Rebased onto master `fc73bb2` on 2026-12-10, head `5dd21cd`, labelled "Still Draft".
-- **Review:** Robert Patrick reviewed it in several rounds. Each round was addressed on the branch: an interrupt restored inside the enclosing deferred-lock cleanup, an interrupt carried onto the JTA completion thread (both with Robert's reproducers added as tests), no false rollback once the database commit has succeeded, and clone readers re-checking invalidation after a wait.
-- **Waiting on:** Robert agreeing the post-commit behaviour change (a cache merge failure after the database commit is logged and the changed objects are invalidated, instead of reporting a rollback). The question is on the PR.
-- **Validation since the first write-up:** core, identity-map and deadlock tests on JDK 21 and 25. A 7-database `test-lrg` comparison against master (MySQL, PostgreSQL, Derby, Db2, H2, SQL Server, Oracle) showed no failures caused by the fix; SQL Server's optimistic-locking tests flip both ways on both sides, and the Oracle runs were noisy. A no-contention benchmark (H2, 1 and 8 threads) showed no measurable difference from master. A contended benchmark has not been run.
-- **5.0 and 4.0:** [#2862](https://github.com/eclipse-ee4j/eclipselink/pull/2862) and [#2863](https://github.com/eclipse-ee4j/eclipselink/pull/2863) are still open and do not have the review follow-ups.
-- **Still open:** the `await(0)` spin below needs its own issue.
+- **Merged upstream:** [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072) merged into master on 2026-12-18. Issue [#2861](https://github.com/eclipse-ee4j/eclipselink/issues/2861) is closed.
+- **What went in beyond the original port:** interrupt handling in the deferred-lock cleanup and on the JTA completion thread (with Robert Patrick's reproducers as tests); no false rollback once the database commit has succeeded (the cache-merge failure is logged, at WARNING when the recovery works and SEVERE when it does not, and the changed objects are invalidated, including protected entities and bulk updates in the same transaction); clone readers re-check invalidation after a wait; a 40-second stall when objects are removed with `removeFromIdentityMap()` during eager graph reads; a reader copying an object that another thread had not finished building; `serialVersionUID`s of `ConcurrencyManager` and `CacheKey` kept at master's values.
+- **Performance:** a benchmark under contention (H2, 1 to 32 threads, JDK 21 and 25) first showed cached graph reads 4% to 5% slower than master. The cause was one hot method that had grown past the JVM's inlining limit and locked twice per object. After the fix the same workloads show no measurable difference from master. Single-object reads, updates and inserts were never affected.
+- **Validation:** core, identity-map and deadlock tests on JDK 21 and 25; a 7-database `test-lrg` comparison against master with no failures caused by the fix on MySQL, PostgreSQL, Derby, Db2 and H2 (SQL Server's optimistic-locking tests are flaky on both sides; Oracle stayed inconclusive because of connection-limit noise).
+
+### Left over from this work
+
+| Item | Where | State |
+|---|---|---|
+| Sporadic `NullPointerException` under load with a weak cache: a newly read object can be garbage-collected before it is copied | Upstream [#2471](https://github.com/eclipse-ee4j/eclipselink/issues/2471) (reported on 2.7.16 and 4.0.2; same code on 5.0 and master) | Fix ready for review as fork PR [djclarke/eclipselink#30](https://github.com/djclarke/eclipselink/pull/30). Core tests pass on JDK 21 and 25; full H2 suite has the same failures as master. To do: review, upstream PR, comment on #2471, 5.0 port |
+| Two threads deadlock for 40 seconds when `postBuild` listeners read objects the other thread is building. In one case (native cache lookup of an uncached object) this is slower to fail than before #3072 | Upstream [#3172](https://github.com/eclipse-ee4j/eclipselink/issues/3172) | Fix ready for review as fork PR [djclarke/eclipselink#31](https://github.com/djclarke/eclipselink/pull/31): one read fails at once with a `ConcurrencyException`, the other completes; no measurable cost. To do: rebase onto master and retarget (it was stacked on the #3072 branch), decide whether the failure gets its own error code, review, upstream PR |
+| Threads hang when a size-limited cache (`CacheType.CACHE`) evicts an object that is in use | Upstream [#3166](https://github.com/eclipse-ee4j/eclipselink/issues/3166) | Reproduced on 5.0.2 and master. No fix started |
+| Bulk update of a PROTECTED entity leaves the old value in the server cache | Upstream [#3167](https://github.com/eclipse-ee4j/eclipselink/issues/3167) | Reproduced on 5.0.2 and master. `evict()` after the update works around it. No fix started |
+| `ConcurrencyManager` acquire loops spin with the default acquire wait time of 0 | No issue yet | See "New finding" below. Needs its own issue and fix |
+| 5.0 and 4.0 | [#2862](https://github.com/eclipse-ee4j/eclipselink/pull/2862), [#2863](https://github.com/eclipse-ee4j/eclipselink/pull/2863) (scabrerof), both still open | They hold only the original 4 commits. None of the #3072 follow-ups are there, so 5.0 would still report a false rollback after a successful commit. #2862 rebased cleanly onto 5.0 locally and passed JDK 17 and 21 on 6 databases. To do: decide with Robert whether the follow-ups are ported into #2862 or as a separate 5.0 PR |
+| Not tested | | A real application server or JTA transaction manager, cache coordination between servers, woven entities, many-core servers. Oracle comparison should be repeated now that the test database allows more connections |
+| Open design points from the review | | Whether the post-commit catch should cover more than `ConcurrencyException` (kept narrow; Robert was not sure). The contention benchmark harness is local only and could be contributed |
 
 The rest of this page is the original 2026-11-27 write-up, when the port was still a fork PR.
 

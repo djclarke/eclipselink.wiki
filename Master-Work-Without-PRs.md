@@ -44,7 +44,7 @@ Robert's notes listed eight master follow-ups with no PR, and six areas from the
 
 ### Your open issues with no PR
 
-33 open as of 2026-12-12, grouped by the work they follow on from. **Easiest first:** close #3060 with a pointer to #3123 (its MySQL half is fixed); then #3127 (test expectations only), #3044, #3135 and #3103.
+33 open as of 2026-12-12, grouped by the work they follow on from. **Easiest first:** close #3060 with a pointer to #3123 (its MySQL half is fixed); then #3044, #3135 and #3103.
 
 | Issue | Title | Note |
 |---|---|---|
@@ -74,7 +74,8 @@ Robert's notes listed eight master follow-ups with no PR, and six areas from the
 | **JPQL and tests** | | |
 | [#3044](https://github.com/eclipse-ee4j/eclipselink/issues/3044) | A bare identifier as the simple CASE operand fails | Left over from #2847 |
 | [#3142](https://github.com/eclipse-ee4j/eclipselink/issues/3142) | `SIZE()` on an element collection cross-joins every owner and returns wrong rows | Wrong results |
-| [#3127](https://github.com/eclipse-ee4j/eclipselink/issues/3127) | More query-syntax and parameter-binding tests fail on H2 | Test-only, follows #3128 |
+| [#3158](https://github.com/eclipse-ee4j/eclipselink/issues/3158) | `eclipselink.jdbc.force-bind-parameters` is ignored on HSQLDB, Firebird and Symfoware | Filed 2026-12-12, follows #3160. Found by reading the code; needs a run on each database |
+| [#3159](https://github.com/eclipse-ee4j/eclipselink/issues/3159) | [5.0] Port the H2 force-bind-parameters and COALESCE/CASE binding fixes (#3127, #3128) | Ready: #3160 merged 2026-12-18. Should carry the Derby test fix [#3179](https://github.com/eclipse-ee4j/eclipselink/pull/3179) too. The 5.0 test setup must work on H2 2.x first |
 | **Other** | | |
 | [#3100](https://github.com/eclipse-ee4j/eclipselink/issues/3100) | Detach cascade stops after 100 lazy collections, and its visited check can confuse two collections | Same detach code as Robert's [#3108](https://github.com/eclipse-ee4j/eclipselink/issues/3108), so coordinate with him |
 | [#3050](https://github.com/eclipse-ee4j/eclipselink/issues/3050) | EntityAgent: @PostLoad runs twice with PESSIMISTIC_WRITE and FETCHED scope | Deferred |
@@ -119,6 +120,7 @@ Robert's [#3112](https://github.com/eclipse-ee4j/eclipselink/pull/3112) (merged 
 
 | PR | Author | Merged | What it closed |
 |---|---|---|---|
+| [#3160](https://github.com/eclipse-ee4j/eclipselink/pull/3160) | djclarke | 2026-12-18 | `eclipselink.jdbc.force-bind-parameters` honored on H2, plus H2 expected SQL for the query-syntax tests. Closes [#3127](https://github.com/eclipse-ee4j/eclipselink/issues/3127). Follow-ups are #3158 and #3159 (5.0 port) |
 | [#3087](https://github.com/eclipse-ee4j/eclipselink/pull/3087) | djclarke | 2026-12-11 | JPQL CAST portable targets mapped to database types. Closes [#2776](https://github.com/eclipse-ee4j/eclipselink/issues/2776). 5.0 port is #3086 |
 | [#3089](https://github.com/eclipse-ee4j/eclipselink/pull/3089) | djclarke | 2026-12-11 | `SchemaManager.create(false)`/`drop(false)` honor `createSchemas`/`dropSchemas`. Closes [#3076](https://github.com/eclipse-ee4j/eclipselink/issues/3076) (Robert's item 9). 5.0 backport is #3088 |
 | [#3139](https://github.com/eclipse-ee4j/eclipselink/pull/3139) | djclarke | 2026-12-10 | MySQL keeps FOR UPDATE on locking sub-selects. Part of #3060 |

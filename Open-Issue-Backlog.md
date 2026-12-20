@@ -2,13 +2,13 @@
 ← [Back to the backlog index](Issue-and-PR-Backlog-analysis)
 
 
-*Analysis as of 2026-11-27, against master commit 40d48d51, with a status update on 2026-12-12 (master `587f356`). 50 open issues were checked. Each was looked at in the code, and most were also run as a reproduction on a master build (H2 2.3.232, JDK 21).*
+*Analysis as of 2026-11-27, against master commit 40d48d51, with status updates on 2026-12-12 and 2026-12-20 (master `80db2a0`). 50 open issues were checked. Each was looked at in the code, and most were also run as a reproduction on a master build (H2 2.3.232, JDK 21).*
 
 This page is analysis only. No issues were closed, labeled or commented on as part of this work.
 
 ## Key findings
 
-**Update 2026-12-12:** 5 of the 50 issues are now closed, all by fixes from this work: #3038, #2856, #2776, #2816 and #2847. Another 10 are fixed on master but still open on GitHub: #3017, #3014, #2902, #2965, #2967, #2899, #2720, #2916, #3008 and #3009. The rows below show the current state in **bold**.
+**Update 2026-12-20:** 7 of the 50 issues are now closed: #3038, #2856, #2776, #2816, #2847 and #2861 by fixes from this work, and #2929 by #2930. Another 10 are fixed on master but still open on GitHub: #3017, #3014, #2902, #2965, #2967, #2899, #2720, #2916, #3008 and #3009. The rows below show the current state in **bold**.
 
 - **Branch layout:** master became 6.0 on 2026-11-10 (#2996). Open fix PRs that used to target "master" now target 5.0. *(2026-11-27: none had a master port. By 2026-12-12 #2988, #2990, #2991, #2993 and #2917 all have master versions.)*
 - **Silent data loss with no PR:** #3038, #2856, #2951 and #2411. *(2026-12-12: #3038, #2856 and #2951 fixed; #2411 still open.)*
@@ -39,7 +39,7 @@ This page is analysis only. No issues were closed, labeled or commented on as pa
 | [#2916](https://github.com/eclipse-ee4j/eclipselink/issues/2916) | Wrong values when selecting the same embeddable through different identification variables | 3.0.4 to 5.0.3-RC1, master | **Fixed by [#2917](https://github.com/eclipse-ee4j/eclipselink/pull/2917) (5.0, 2026-12-08) and [#3144](https://github.com/eclipse-ee4j/eclipselink/pull/3144) (master, 2026-12-09); issue still open** | Report query | Close for master and 5.0. 4.0 PR #2918 still open |
 | [#2899](https://github.com/eclipse-ee4j/eclipselink/issues/2899) | Elements added to an @OrderBy @OneToMany(mappedBy) list after a flush are missing from the shared cache | 5.0, master | **Fixed by [#2991](https://github.com/eclipse-ee4j/eclipselink/pull/2991) (5.0) and [#3045](https://github.com/eclipse-ee4j/eclipselink/pull/3045) (master); issue still open** | Cache | Close |
 | [#2967](https://github.com/eclipse-ee4j/eclipselink/issues/2967) | Wrong database statements for ManyToMany relations in combination with uow.hasChanges() | 5.0, master | **Fixed by [#2990](https://github.com/eclipse-ee4j/eclipselink/pull/2990) (5.0) and [#3097](https://github.com/eclipse-ee4j/eclipselink/pull/3097) (master), merged 2026-12-03; issue still open** | UnitOfWork | Close |
-| [#2929](https://github.com/eclipse-ee4j/eclipselink/issues/2929) | Record @Embeddable with @OneToMany: persist() on an already-loaded child re-INSERTs it (duplicate key) | 5.0, master | Same code on master | Records / embeddable | Forward-port #2930 (applies cleanly) |
+| [#2929](https://github.com/eclipse-ee4j/eclipselink/issues/2929) | Record @Embeddable with @OneToMany: persist() on an already-loaded child re-INSERTs it (duplicate key) | 5.0, master | **Fixed by [#2930](https://github.com/eclipse-ee4j/eclipselink/pull/2930) (merged 2026-12-20), issue closed** | Records / embeddable | Done |
 | [#2720](https://github.com/eclipse-ee4j/eclipselink/issues/2720) | Fractured clone graph, silent data loss and deadlocks when triggering indirection after beginEarlyTransaction() | native API, master | **Fixed by [#2993](https://github.com/eclipse-ee4j/eclipselink/pull/2993) (5.0) and [#3042](https://github.com/eclipse-ee4j/eclipselink/pull/3042) (master); issue still open** | UnitOfWork | Close |
 
 ## JPA 4.0 / JPQL compliance gaps not caught by the TCK
@@ -61,7 +61,7 @@ This page is analysis only. No issues were closed, labeled or commented on as pa
 |---|---|---|---|---|---|
 | [#2962](https://github.com/eclipse-ee4j/eclipselink/issues/2962) | Deferred-lock retry that gives up with maxTriesLockOnBuildObjectExceded leaves DeferredLockManager.threadDepth one too high | 4.0, master | Same code on master | Locking | Port #2963 (4.0) to 5.0 and master. It applies cleanly |
 | [#2885](https://github.com/eclipse-ee4j/eclipselink/issues/2885) | StackOverflowError with eager IN batch fetching in both directions (follow-up to #1998) | 4.0.9, 5.0.3-SNAPSHOT, master | Same code on master | Batch fetch | Forward-port #2886 (5.0, applies cleanly) |
-| [#2861](https://github.com/eclipse-ee4j/eclipselink/issues/2861) | Cache-key wait paths mix ReentrantLock conditions with Object.wait() and can leak deferred locks | 4.0, 5.0, master | Same code on master | Locking | Master port in review on the fork: see [#2861 cache-key waits](Fix-2861-Cache-Key-Waits). #2863 is for 4.0 |
+| [#2861](https://github.com/eclipse-ee4j/eclipselink/issues/2861) | Cache-key wait paths mix ReentrantLock conditions with Object.wait() and can leak deferred locks | 4.0, 5.0, master | **Fixed by [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072) (merged 2026-12-18), issue closed** | Locking | Done. See [#2861 cache-key waits](Fix-2861-Cache-Key-Waits). 5.0 (#2862) and 4.0 (#2863) still lack the review follow-ups |
 | [#2814](https://github.com/eclipse-ee4j/eclipselink/issues/2814) | Mongo NoSQL FIND ignores Query.setMaxResults() / setFirstResult() because skip/limit are applied after iterator() | 5.0, master | Same code on master | NoSQL / Mongo | Merge candidate: #2827 (master, applies cleanly) |
 | [#2780](https://github.com/eclipse-ee4j/eclipselink/issues/2780) | Memory leak: ObjectLevelReadQuery.concreteSubclassCalls pins the executing UnitOfWork (and its entire working-copy graph) through the cached DatabaseCall | 5.0, master | Same code on master | Memory leak | Merge candidate: #2806 (master, applies cleanly) |
 | [#2738](https://github.com/eclipse-ee4j/eclipselink/issues/2738) | LockModeType.PESSIMISTIC_READ generates FOR UPDATE instead of FOR SHARE | 3.0, master | No FOR SHARE support anywhere | Locking (enhancement) | Not a compliance bug. Ask the author to target master first, since #3021 (3.0) conflicts heavily |

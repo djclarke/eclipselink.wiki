@@ -2,7 +2,7 @@
 
 ← [Back to the backlog index](Issue-and-PR-Backlog-analysis)
 
-## Status on 2026-12-19: merged
+## Status on 2026-12-20: merged
 
 - **Merged upstream:** [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072) merged into master on 2026-12-18. Issue [#2861](https://github.com/eclipse-ee4j/eclipselink/issues/2861) is closed.
 - **What went in beyond the original port:** interrupt handling in the deferred-lock cleanup and on the JTA completion thread (with Robert Patrick's reproducers as tests); no false rollback once the database commit has succeeded (the cache-merge failure is logged, at WARNING when the recovery works and SEVERE when it does not, and the changed objects are invalidated, including protected entities and bulk updates in the same transaction); clone readers re-check invalidation after a wait; a 40-second stall when objects are removed with `removeFromIdentityMap()` during eager graph reads; a reader copying an object that another thread had not finished building; `serialVersionUID`s of `ConcurrencyManager` and `CacheKey` kept at master's values.
@@ -13,8 +13,8 @@
 
 | Item | Where | State |
 |---|---|---|
-| Sporadic `NullPointerException` under load with a weak cache: a newly read object can be garbage-collected before it is copied | Upstream [#2471](https://github.com/eclipse-ee4j/eclipselink/issues/2471) (reported on 2.7.16 and 4.0.2; same code on 5.0 and master) | Fix ready for review as fork PR [djclarke/eclipselink#30](https://github.com/djclarke/eclipselink/pull/30). Core tests pass on JDK 21 and 25; full H2 suite has the same failures as master. To do: review, upstream PR, comment on #2471, 5.0 port |
-| Two threads deadlock for 40 seconds when `postBuild` listeners read objects the other thread is building. In one case (native cache lookup of an uncached object) this is slower to fail than before #3072 | Upstream [#3172](https://github.com/eclipse-ee4j/eclipselink/issues/3172) | Fix ready for review as fork PR [djclarke/eclipselink#31](https://github.com/djclarke/eclipselink/pull/31): one read fails at once with a `ConcurrencyException`, the other completes; no measurable cost. To do: rebase onto master and retarget (it was stacked on the #3072 branch), decide whether the failure gets its own error code, review, upstream PR |
+| Sporadic `NullPointerException` under load with a weak cache: a newly read object can be garbage-collected before it is copied | Upstream [#2471](https://github.com/eclipse-ee4j/eclipselink/issues/2471) (reported on 2.7.16 and 4.0.2; same code on 5.0 and master) | Upstream PR [#3208](https://github.com/eclipse-ee4j/eclipselink/pull/3208) opened 2026-12-20, awaiting review |
+| Two threads deadlock for 40 seconds when `postBuild` listeners read objects the other thread is building. In one case (native cache lookup of an uncached object) this is slower to fail than before #3072 | Upstream [#3172](https://github.com/eclipse-ee4j/eclipselink/issues/3172) | Upstream PR [#3209](https://github.com/eclipse-ee4j/eclipselink/pull/3209) opened 2026-12-20, awaiting review |
 | Threads hang when a size-limited cache (`CacheType.CACHE`) evicts an object that is in use | Upstream [#3166](https://github.com/eclipse-ee4j/eclipselink/issues/3166) | Reproduced on 5.0.2 and master. No fix started |
 | Bulk update of a PROTECTED entity leaves the old value in the server cache | Upstream [#3167](https://github.com/eclipse-ee4j/eclipselink/issues/3167) | Reproduced on 5.0.2 and master. `evict()` after the update works around it. No fix started |
 | `ConcurrencyManager` acquire loops spin with the default acquire wait time of 0 | No issue yet | See "New finding" below. Needs its own issue and fix |

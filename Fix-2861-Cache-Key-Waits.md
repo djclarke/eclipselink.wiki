@@ -2,7 +2,7 @@
 
 ← [Back to the backlog index](Issue-and-PR-Backlog-analysis)
 
-## Status on 2026-12-20: merged
+## Status on 2026-12-22: merged
 
 - **Merged upstream:** [#3072](https://github.com/eclipse-ee4j/eclipselink/pull/3072) merged into master on 2026-12-18. Issue [#2861](https://github.com/eclipse-ee4j/eclipselink/issues/2861) is closed.
 - **What went in beyond the original port:** interrupt handling in the deferred-lock cleanup and on the JTA completion thread (with Robert Patrick's reproducers as tests); no false rollback once the database commit has succeeded (the cache-merge failure is logged, at WARNING when the recovery works and SEVERE when it does not, and the changed objects are invalidated, including protected entities and bulk updates in the same transaction); clone readers re-check invalidation after a wait; a 40-second stall when objects are removed with `removeFromIdentityMap()` during eager graph reads; a reader copying an object that another thread had not finished building; `serialVersionUID`s of `ConcurrencyManager` and `CacheKey` kept at master's values.
@@ -13,10 +13,10 @@
 
 | Item | Where | State |
 |---|---|---|
-| Sporadic `NullPointerException` under load with a weak cache: a newly read object can be garbage-collected before it is copied | Upstream [#2471](https://github.com/eclipse-ee4j/eclipselink/issues/2471) (reported on 2.7.16 and 4.0.2; same code on 5.0 and master) | Upstream PR [#3208](https://github.com/eclipse-ee4j/eclipselink/pull/3208) opened 2026-12-20, awaiting review |
-| Two threads deadlock for 40 seconds when `postBuild` listeners read objects the other thread is building. In one case (native cache lookup of an uncached object) this is slower to fail than before #3072 | Upstream [#3172](https://github.com/eclipse-ee4j/eclipselink/issues/3172) | Upstream PR [#3209](https://github.com/eclipse-ee4j/eclipselink/pull/3209) opened 2026-12-20, awaiting review |
+| Sporadic `NullPointerException` under load with a weak cache: a newly read object can be garbage-collected before it is copied | Upstream [#2471](https://github.com/eclipse-ee4j/eclipselink/issues/2471) (reported on 2.7.16 and 4.0.2; same code on 5.0 and master) | **Fixed** by [#3208](https://github.com/eclipse-ee4j/eclipselink/pull/3208), merged 2026-12-20. #2471 closed |
+| Two threads deadlock for 40 seconds when `postBuild` listeners read objects the other thread is building. In one case (native cache lookup of an uncached object) this is slower to fail than before #3072 | Upstream [#3172](https://github.com/eclipse-ee4j/eclipselink/issues/3172) | **Fixed** by [#3209](https://github.com/eclipse-ee4j/eclipselink/pull/3209), merged 2026-12-21. #3172 closed |
 | Threads hang when a size-limited cache (`CacheType.CACHE`) evicts an object that is in use | Upstream [#3166](https://github.com/eclipse-ee4j/eclipselink/issues/3166) | Reproduced on 5.0.2 and master. No fix started |
-| Bulk update of a PROTECTED entity leaves the old value in the server cache | Upstream [#3167](https://github.com/eclipse-ee4j/eclipselink/issues/3167) | Reproduced on 5.0.2 and master. `evict()` after the update works around it. No fix started |
+| Bulk update of a PROTECTED entity leaves the old value in the server cache | Upstream [#3167](https://github.com/eclipse-ee4j/eclipselink/issues/3167) | Reproduced on 5.0.2 and master. SebTardif's [#3219](https://github.com/eclipse-ee4j/eclipselink/pull/3219) (merged 2026-12-21) invalidates the server cache after a protected bulk update; check whether it fixes #3167, then close it |
 | `ConcurrencyManager` acquire loops spin with the default acquire wait time of 0 | No issue yet | See "New finding" below. Needs its own issue and fix |
 | 5.0 and 4.0 | [#2862](https://github.com/eclipse-ee4j/eclipselink/pull/2862), [#2863](https://github.com/eclipse-ee4j/eclipselink/pull/2863) (scabrerof), both still open | They hold only the original 4 commits. None of the #3072 follow-ups are there, so 5.0 would still report a false rollback after a successful commit. #2862 rebased cleanly onto 5.0 locally and passed JDK 17 and 21 on 6 databases. To do: decide with Robert whether the follow-ups are ported into #2862 or as a separate 5.0 PR |
 | Not tested | | A real application server or JTA transaction manager, cache coordination between servers, woven entities, many-core servers. Oracle comparison should be repeated now that the test database allows more connections |
